@@ -249,3 +249,41 @@ Jadi, Ctrl+E dan Ctrl+D hanya bisa digunakan jika ada kontak yang dipilih.
 
 # Link Video Demo Proyek
 https://drive.google.com/file/d/1c0jxevWMbgDBZL5nisREXPYQT754FDO1/view?usp=sharing
+
+
+# Tugas 10
+# Jawaban Eksperimen Praktikum 6
+Soal:
+1. Di AplikasiBuku, ganti BukuDaoMemori.denganContoh() menjadi new BukuDaoMemori(). Apa yang
+tampil saat aplikasi dibuka, dan kelas mana saja yang perlu diubah?
+2. Tambahkan buku berkode PBO-001. Perhatikan isi dialog yang muncul kembali setelah pesan kesalahan.
+3. Coba pindahkan pemanggilan dao.hapus ke dalam PanelBuku. Kelas apa yang sekarang harus diimpor oleh
+PanelBuku, dan mengapa hal ini melanggar pola MVC?
+4. Tambahkan method List<Buku> stokHabis(); pada interface BukuDao. Kelas mana yang langsung gagal
+dikompilasi, dan mengapa?
+Modul Praktikum PBO 2 Pertemuan 10, halaman 14 dari 15
+5. Di tab Design PanelBuku, tambahkan tombol Cetak ke tombolPanel tanpa membuat event. Kelas mana yang
+perlu diubah agar tombol itu melakukan sesuatu, dan mengapa bukan PanelBuku?
+
+Jawaban:
+1. Mengganti BukuDaoMemori.denganContoh() menjadi new BukuDaoMemori()
+Aplikasi terbuka dengan tabel kosong, dan status di bawah menulis "Menampilkan 0 buku". Wajar saja, DAO baru lahir tanpa isi apa pun, sedangkan lima buku contoh tadi memang dititipkan oleh method denganContoh().
+Kelas yang perlu diubah cuma satu, yaitu AplikasiBuku, tepatnya satu baris itu. BukuController, PanelBuku, dan BukuDao tidak tersentuh sama sekali karena mereka hanya kenal tipe BukuDao, tidak peduli isinya darimana.
+
+2. Menambah buku berkode PBO-001
+Setelah tombol Simpan ditekan, muncul pesan "Kode PBO-001 sudah dipakai buku lain." Begitu pesan ditutup, dialog Tambah Buku terbuka lagi dan semua isian yang tadi diketik masih ada di tempatnya (kode, judul, penulis, tahun, stok). Pengguna tinggal mengganti kodenya.
+Ini terjadi karena di BukuController.tambah() ada perulangan while (true). Hasil dialog sebelumnya (isian) dikirim kembali sebagai parameter awal pada pemanggilan tampilkanDialog berikutnya. Perulangan baru berhenti saat kode belum dipakai atau pengguna menekan Batal.
+
+3. Memindahkan dao.hapus ke dalam PanelBuku
+Kelas yang harus diimpor PanelBuku adalah id.ac.uniska.pbo2.siperpus.dao.BukuDao. Selain itu PanelBuku butuh referensi ke objek DAO, entah lewat konstruktor atau atribut baru.
+Ini melanggar MVC karena view jadi ikut mengurus data. Aturan praktisnya jelas: view tidak memanggil DAO secara langsung. Akibat nyatanya ada tiga. Panel tidak bisa dipakai tanpa DAO, controller tidak lagi jadi satu-satunya penghubung sehingga alur hapus tersebar di dua tempat, dan ketika penyimpanan diganti ke MySQL, kelas tampilan ikut kena bongkar.
+
+4. Menambah List<Buku> stokHabis(); pada BukuDao
+Yang langsung gagal dikompilasi adalah BukuDaoMemori. Kelas itu implements BukuDao, sedangkan method baru bersifat abstrak dan belum ada implementasinya. Compiler mengeluh bahwa BukuDaoMemori is not abstract and does not override abstract method stokHabis().
+BukuController, PanelBuku, dan AplikasiBuku tetap aman karena hanya memakai method yang sudah ada. Perbaikannya, implementasikan stokHabis() di BukuDaoMemori (filter buku dengan stok() == 0), atau jadikan default method di interface. Setiap kelas yang merealisasikan interface memang wajib menepati kontraknya.
+
+5. Tombol Cetak di tombolPanel tanpa event
+Kelas yang perlu diubah adalah BukuController. Di sana ditambahkan satu baris addActionListener untuk tombol Cetak, beserta method cetak() yang berisi logikanya.
+PanelBuku hanya perlu satu tambahan kecil, yaitu getter getCetakButton() supaya controller bisa menjangkau tombolnya. Isi aksinya (mengambil data, memutuskan format, mencetak) bukan urusan view. View tugasnya menampilkan, controller tugasnya bereaksi.
+
+Deklarasi AI : memakai claude untuk
