@@ -286,4 +286,5 @@ BukuController, PanelBuku, dan AplikasiBuku tetap aman karena hanya memakai meth
 Kelas yang perlu diubah adalah BukuController. Di sana ditambahkan satu baris addActionListener untuk tombol Cetak, beserta method cetak() yang berisi logikanya.
 PanelBuku hanya perlu satu tambahan kecil, yaitu getter getCetakButton() supaya controller bisa menjangkau tombolnya. Isi aksinya (mengambil data, memutuskan format, mencetak) bukan urusan view. View tugasnya menampilkan, controller tugasnya bereaksi.
 
-Deklarasi AI : memakai claude untuk
+Deklarasi AI : memakai Claude untuk menyusun kode awal proyek berdasarkan modul P10,
+yaitu kelas model, DAO, view, controller
