@@ -288,3 +288,20 @@ PanelBuku hanya perlu satu tambahan kecil, yaitu getter getCetakButton() supaya 
 
 Deklarasi AI : memakai Claude untuk menyusun kode awal proyek berdasarkan modul P10,
 yaitu kelas model, DAO, view, controller
+
+
+# Tugas 11
+
+Hasil Eksperimen
+
+1. MySQL dimatikan (XAMPP/Laragon), lalu UjiKoneksi dijalankan.
+Muncul Koneksi gagal: Communications link failure. Server MySQL tidak menjawab di port 3306, dan SQLException-nya ditangkap blok catch di main, jadi program tidak crash.
+
+2. config.properties diganti nama jadi config.txt.
+Terjadi IllegalStateException dengan pesan "File config.properties tidak ditemukan...". Pelemparnya method bacaKonfigurasi() di KoneksiDatabase, yang dipanggil dari buka(). Exception ini unchecked, jadi tidak tertangkap catch (SQLException) dan program berhenti dengan stack trace.
+
+3. Kode PBO-101 diubah jadi PBO-001.
+INSERT ditolak dengan SQLIntegrityConstraintViolationException: Duplicate entry 'PBO-001' for key .... Kode PBO-001 sudah dipakai buku Core Java Fundamentals, sedangkan kolom kode dideklarasikan UNIQUE. Constraint yang bekerja adalah UNIQUE.
+
+4. Baris ps.setString(1, "%" + kata + "%") dihapus.
+Tanda tanya di SQL tidak pernah diberi nilai, sehingga executeQuery() melempar SQLException No value specified for parameter 1. Query tidak sempat dijalankan.
