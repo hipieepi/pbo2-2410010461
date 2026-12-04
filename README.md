@@ -292,7 +292,11 @@ yaitu kelas model, DAO, view, controller
 
 # Tugas 11
 
-Hasil Eksperimen
+# Keluaran CrudAnggotaKonsol
+<img width="1917" height="1017" alt="image" src="https://github.com/user-attachments/assets/4a4415e3-4ab1-459a-b345-fcaf87ee7535" />
+
+
+# Hasil Eksperimen
 
 1. MySQL dimatikan (XAMPP/Laragon), lalu UjiKoneksi dijalankan.
 Muncul Koneksi gagal: Communications link failure. Server MySQL tidak menjawab di port 3306, dan SQLException-nya ditangkap blok catch di main, jadi program tidak crash.
