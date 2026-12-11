@@ -309,3 +309,21 @@ INSERT ditolak dengan SQLIntegrityConstraintViolationException: Duplicate entry 
 
 4. Baris ps.setString(1, "%" + kata + "%") dihapus.
 Tanda tanya di SQL tidak pernah diberi nilai, sehingga executeQuery() melempar SQLException No value specified for parameter 1. Query tidak sempat dijalankan.
+
+
+# Tugas 12
+
+# Eksperimen Praktikum 6
+Pertanyaan :
+1.  Tambahkan satu buku, tutup aplikasi, lalu jalankan lagi. Bandingkan dengan perilaku aplikasi Pertemuan 10. 
+2.  Pilih buku PBO-001 lalu klik Hapus. Mengapa penghapusan ditolak, dan dari mana pesan tersebut berasal? 
+3.  Klik Stop di Laragon, lalu klik tombol Cari. Pesan apa yang muncul? Jalankan kembali MySQL setelahnya. 
+4.  Di HeidiSQL, jalankan UPDATE buku SET judul = 'Pro Git Edisi 2' WHERE kode = 'GIT-001', lalu klik Cari di aplikasi. Mengapa tabel langsung berubah? 
+5.  Ganti kembali new BukuDaoJdbc() menjadi BukuDaoMemori.denganContoh(). Apakah aplikasi masih berjalan saat MySQL mati?
+
+Jawaban :
+1.  Tambah buku, tutup, lalu jalankan lagi. Buku masih ada karena tersimpan di tabel buku MySQL. Di Pertemuan 10, data hanya ada di List dalam memori, sehingga hilang saat aplikasi ditutup dan kembali ke data contoh.
+2.  Hapus PBO-001. Penghapusan ditolak karena tabel peminjaman punya foreign key ke buku, jadi MySQL melempar SQLIntegrityConstraintViolationException. Exception itu ditangkap di BukuDaoJdbc.hapus() dan dibungkus menjadi DataAksesException dengan pesan "Buku tidak dapat dihapus karena sudah memiliki riwayat peminjaman." Controller (jalankan()) lalu menampilkannya lewat view.tampilkanKesalahan(). Jadi pesan itu berasal dari DAO, bukan dari view atau controller.
+3.  MySQL dimatikan, lalu klik Cari. Muncul pesan "Data buku gagal dibaca." dengan baris "Detail: Communications link failure…". Pesan pertama dibuat di method query() pada DAO, sedangkan detailnya adalah getMessage() dari SQLException penyebabnya. Aplikasi tidak berhenti karena jalankan() menangkap DataAksesException.
+4.  UPDATE di HeidiSQL, lalu klik Cari. Tabel langsung berubah karena aplikasi tidak menyimpan salinan data. Setiap Cari memanggil muatData(), yang membuka koneksi baru, menjalankan SELECT ke MySQL, lalu menampilkan hasilnya di JTable.
+5.  Kembali ke BukuDaoMemori.denganContoh(). Aplikasi tetap berjalan walaupun MySQL mati, karena DAO memori tidak memakai database. Ini bisa terjadi karena controller hanya bergantung pada interface BukuDao.
