@@ -327,3 +327,18 @@ Jawaban :
 3.  MySQL dimatikan, lalu klik Cari. Muncul pesan "Data buku gagal dibaca." dengan baris "Detail: Communications link failure…". Pesan pertama dibuat di method query() pada DAO, sedangkan detailnya adalah getMessage() dari SQLException penyebabnya. Aplikasi tidak berhenti karena jalankan() menangkap DataAksesException.
 4.  UPDATE di HeidiSQL, lalu klik Cari. Tabel langsung berubah karena aplikasi tidak menyimpan salinan data. Setiap Cari memanggil muatData(), yang membuka koneksi baru, menjalankan SELECT ke MySQL, lalu menampilkan hasilnya di JTable.
 5.  Kembali ke BukuDaoMemori.denganContoh(). Aplikasi tetap berjalan walaupun MySQL mati, karena DAO memori tidak memakai database. Ini bisa terjadi karena controller hanya bergantung pada interface BukuDao.
+
+# Tugas 13
+
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/081fe2c8-49e3-405f-ba99-345ad42b4255" />
+
+# Eksperimen Praktikum 6
+
+Kondisi awal: 33 test lulus (12 PeminjamanServiceTest, 17 ValidatorTest, 4 PerpanjanganTest). Tiap eksperimen dijalankan sendiri-sendiri, lalu kode dikembalikan.
+
+| No | Perubahan | Hasil | Test yang gagal dan pesannya | Arti kegagalan |
+|----|-----------|-------|------------------------------|----------------|
+| 1 | `DENDA_PER_HARI` menjadi 2000 | 3 gagal, 30 lulus | `Kembali terlambat 3 hari: denda Rp3.000` (expected 3000 but was 6000); `hitungDendaSesuaiHariTerlambat` untuk 1 hari (expected 1000 but was 2000) dan 5 hari (expected 5000 but was 10000) | Tarif denda sudah dikunci oleh test. Mengubah angka tanpa mengubah test langsung ketahuan, jadi test bertindak sebagai penjaga aturan bisnis. |
+| 2 | `Math.max(0, hariTerlambat)` dibuang | 1 gagal, 32 lulus | `hitungDendaSesuaiHariTerlambat` untuk -2 hari (expected 0 but was -2000) | Tanpa batas bawah nol, buku yang dikembalikan lebih awal menghasilkan denda negatif. Test parameterized dengan nilai negatif menangkap kasus tepi ini. |
+| 3 | Pemeriksaan `sudahKembali()` pada `kembalikan` dikomentari | 1 gagal, 32 lulus | `Mengembalikan dua kali ditolak` (Expected AturanPeminjamanException to be thrown, but nothing was thrown) | Buku bisa dikembalikan berulang kali, stok bertambah terus dan denda ditimpa. Test ini melindungi integritas stok. |
+| 4 | Anotasi `@BeforeEach` dihapus dari `PeminjamanServiceTest` | 8 gagal, 25 lulus | Banyak test gagal dengan `NullPointerException` karena `bukuDao`, `buku`, dan `anggota` bernilai null. Salah satunya: `Pinjam ditolak jika anggota tidak ditemukan` (expected AturanPeminjamanException but was NullPointerException) | Method `siapkanData()` tidak lagi dipanggil otomatis, jadi field tidak pernah terisi. Test yang tidak butuh data (misalnya `hitungDenda`) tetap lulus. |
