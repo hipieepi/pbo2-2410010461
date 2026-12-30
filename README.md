@@ -342,3 +342,37 @@ Kondisi awal: 33 test lulus (12 PeminjamanServiceTest, 17 ValidatorTest, 4 Perpa
 | 2 | `Math.max(0, hariTerlambat)` dibuang | 1 gagal, 32 lulus | `hitungDendaSesuaiHariTerlambat` untuk -2 hari (expected 0 but was -2000) | Tanpa batas bawah nol, buku yang dikembalikan lebih awal menghasilkan denda negatif. Test parameterized dengan nilai negatif menangkap kasus tepi ini. |
 | 3 | Pemeriksaan `sudahKembali()` pada `kembalikan` dikomentari | 1 gagal, 32 lulus | `Mengembalikan dua kali ditolak` (Expected AturanPeminjamanException to be thrown, but nothing was thrown) | Buku bisa dikembalikan berulang kali, stok bertambah terus dan denda ditimpa. Test ini melindungi integritas stok. |
 | 4 | Anotasi `@BeforeEach` dihapus dari `PeminjamanServiceTest` | 8 gagal, 25 lulus | Banyak test gagal dengan `NullPointerException` karena `bukuDao`, `buku`, dan `anggota` bernilai null. Salah satunya: `Pinjam ditolak jika anggota tidak ditemukan` (expected AturanPeminjamanException but was NullPointerException) | Method `siapkanData()` tidak lagi dipanggil otomatis, jadi field tidak pernah terisi. Test yang tidak butuh data (misalnya `hitungDenda`) tetap lulus. |
+
+
+# Tugas 14
+
+<img width="1917" height="1020" alt="Screenshot 2026-12-23 210941" src="https://github.com/user-attachments/assets/e90c8e24-9ea2-45fc-b701-447830700c2c" />
+
+Jawaban Eksperimen Praktikum 6
+
+1. IS NULL diganti = NULL pada peminjamanAktif
+
+Tabel "Buku yang belum dikembalikan" menjadi kosong tanpa pesan error. Di SQL, perbandingan dengan NULL memakai = tidak pernah bernilai benar, sehingga tidak ada baris yang lolos. Setelah dikembalikan ke IS NULL, data tampil lagi (4 baris pada data awal).
+
+2. Meminjam sampai empat kali dengan anggota yang sama
+
+Percobaan dengan Siti Rahmah: tiga peminjaman berhasil, yang keempat ditolak dengan pesan "Siti Rahmah sudah meminjam 3 buku. Kembalikan salah satu buku terlebih dahulu." Pesan dibuat oleh PeminjamanService (lewat AturanPeminjamanException), lalu PeminjamanController hanya menampilkannya.
+
+3. Mengembalikan buku setelah jatuh tempo, lalu membuka tab Buku
+
+Denda dihitung Rp1.000 per hari terlambat, contohnya lewat 3 hari menjadi Rp3.000. Stok bertambah satu karena PeminjamanService.kembalikan memperbaruinya di database. Tab Buku langsung menampilkan angka baru karena event stateChanged pada halamanTab memanggil segarkan() setiap tab dibuka, sehingga data dimuat ulang tanpa tombol.
+
+
+Jawaban Eksperimen Tugas 2
+
+1. Status Terlambat untuk 01/09/2026 sampai 30/09/2026
+
+Hasil pada 23/12/2026 ada 4 transaksi: Nur Aisyah, Ahmad Fauzi, Rizky Pratama, dan Budi Santoso. Hasilnya bisa berbeda di hari lain karena status Terlambat membandingkan jatuh tempo dengan tanggal hari ini (LocalDate.now()). Contohnya, sebelum 03/10/2026 peminjaman Budi (jatuh tempo 02/10/2026) belum terhitung terlambat. Pengembalian buku juga mengubah hasilnya.
+
+2. Kolom Denda pada file CSV dan rumus SUM
+
+Bisa dijumlahkan. File CSV menyimpan angka mentah (3000), bukan teks Rp3.000, karena yang diekspor adalah nilai dari TableModel. Format rupiah hanya dipasang di tampilan oleh RupiahRenderer. Total denda September adalah 6000.
+
+3. Cetak ke Microsoft Print to PDF
+
+Judul yang dikirim: "SiPerpus, Daftar Peminjaman 01/09/2026 sampai 30/09/2026", dengan nomor halaman "Halaman 1" di bagian bawah.
